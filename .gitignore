@@ -1,0 +1,29 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build output
+dist
+dist-ssr
+
+# Editor directories
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Local env files
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# TypeScript cache
+*.tsbuildinfo
+
+# PWA generated files
+dev-dist

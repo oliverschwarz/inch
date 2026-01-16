@@ -1,0 +1,265 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Version
+
+**Current**: `0.1.0` (MVP)
+
+Follows [Semantic Versioning](https://semver.org/):
+- **0.x.x** — Pre-release / MVP phase
+- **1.0.0** — First stable release (after user validation and backend integration)
+
+### Release Notes Process
+
+For every version bump:
+1. Create/update `CHANGELOG.md` in the project root
+2. Document changes under the new version heading (Added, Changed, Fixed, Removed)
+3. Tag the release in Git: `git tag -a v0.1.0 -m "Release 0.1.0"`
+4. Push tags to Codeberg/Git: `git push origin --tags`
+
+Format follows [Keep a Changelog](https://keepachangelog.com/).
+
+## Working on This Project
+
+**Documentation Rule**: Every decision and requirement that gets implemented must be documented in this file automatically. This includes:
+- Design decisions with rationale (add to Decision Log)
+- New features implemented (update Implementation Status)
+- UI/UX choices and their reasoning
+- Any changes to the color palette or visual design
+- Architectural decisions
+
+Do not wait to be asked — update CLAUDE.md as part of completing any task.
+
+## Project Overview
+
+Inch is a lightweight Progressive Web App for managing recurring personal routines. The core philosophy is "tiny rituals, effortlessly remembered" — the app holds checklists for recurring routines and gently reminds users when it's time to execute them.
+
+## Development Commands
+
+```bash
+npm install          # Install dependencies
+npm run dev          # Start dev server (http://localhost:5173)
+npm run build        # Type-check and build for production
+npm run preview      # Preview production build
+npm run lint         # Run ESLint
+npm run lint:fix     # Fix ESLint issues
+npm run format       # Format code with Prettier
+```
+
+## Design Philosophy
+
+Four core principles guide all development decisions:
+
+1. **Invisible until needed** — No dashboards or daily check-ins. Appears when triggered, disappears when done.
+2. **Zero guilt** — No streak punishments or disappointed notifications. Missed routines are neutral.
+3. **Frictionless completion** — One tap per item. No confirmations, no celebration animations.
+4. **Your servant, not your coach** — Holds what users tell it; doesn't lecture or optimize.
+
+## Visual Design
+
+**Principle**: A reduced, desaturated color palette that keeps the app calm and leads focus gently to the call-to-action.
+
+### Color Palette (`tailwind.config.js`)
+
+| Color   | Hex       | Usage |
+|---------|-----------|-------|
+| cream   | `#F6F1E7` | Background, neutral surfaces |
+| misty   | `#578FAD` | Primary actions, links, headers |
+| desert  | `#CFA763` | Secondary accent, weekday selection |
+| sage    | `#7A9E7E` | Routine card color |
+| plum    | `#8E6C88` | Routine card color |
+| scarlet | `#A6282E` | Destructive actions, alerts |
+| slate   | `#6B7280` | Muted text, disabled states |
+
+Each color has `light` and `dark` variants for hover states and emphasis.
+
+### Design Guidelines
+- Use **cream** as the dominant background to reduce visual noise
+- Reserve **misty** (blue) for primary interactive elements
+- Use **scarlet** (red) sparingly — only for delete/destructive actions
+- Routine cards cycle through colors (misty, desert, sage, plum, scarlet, slate) for gentle visual distinction without overwhelming
+
+## Technical Stack
+
+- **Framework**: Vue 3 + TypeScript
+- **Build**: Vite
+- **Styling**: Tailwind CSS
+- **State**: Pinia
+- **Routing**: Vue Router
+- **PWA**: vite-plugin-pwa
+- **Storage**: localStorage (device-only, see below)
+- **Backend**: Supabase or Firebase (not yet configured)
+
+## Data Storage
+
+**Current approach**: All data is stored in the browser's localStorage.
+
+| Key | Contents |
+|-----|----------|
+| `inch:routines` | Array of routine objects |
+| `inch:completions` | Array of completion records |
+| `inch:activeRoutine` | Currently active routine (if any) |
+| `inch:hasSeenWelcome` | Boolean flag for onboarding |
+
+**Implications**:
+- Data is device/browser-specific — no sync across devices
+- Data persists across sessions until browser data is cleared
+- No authentication required
+- Privacy-friendly (no data leaves the device)
+
+**Future**: Optional account linking with Supabase/Firebase for cross-device sync (see Deferred features).
+
+## MVP Scope
+
+**Included**:
+- Create/edit/delete routines (named checklists)
+- Time-based triggers (recurring and one-time)
+- Push notifications for triggers
+- Frictionless checklist completion
+- Simple history view (completion dates)
+- Pause mode
+- Manual triggers
+- PWA installable on home screen
+
+**Deferred**: Location-based triggers, calendar integration, templates/sharing, time estimates, native apps.
+
+## Project Structure
+
+```
+src/
+├── assets/         # CSS and static assets
+├── components/     # Reusable Vue components
+├── router/         # Vue Router configuration
+├── stores/         # Pinia stores
+└── views/          # Page-level components
+```
+
+## Concept Documents
+
+- `concept/2026-01-13-concept-paper.md` — Full product concept and user stories
+- `prompt/2026-01-13-project-handoff-01.md` — Project context and open questions
+
+## Core Mechanics
+
+- **Checklists**: Named, ordered sequences of items for a routine
+- **Triggers**: Time-based (recurring/one-time), manual, location-based (future), calendar-based (future)
+- **Completion flow**: Tap notification → check items → leave. Auto-resets for next occurrence.
+
+## Anti-Patterns to Avoid
+
+- Do NOT optimize for daily active users (DAU)
+- Do NOT measure or display time-in-app
+- Do NOT implement streaks or gamification
+- Do NOT add confirmation dialogs or celebration animations
+- Do NOT show judgmental messaging about missed routines
+
+## Implementation Status
+
+### Completed
+- Data model: routines, items, triggers, completions (`src/types/routine.ts`)
+- Pinia store with localStorage persistence (`src/stores/routines.ts`)
+- Create/edit/delete routines
+- Time-based triggers (daily/weekly/monthly)
+- Manual triggers
+- Frictionless checklist completion flow
+- Routine list, create, edit, and active views
+- **History view** — per-routine completion history in edit view
+- **Clickable hyperlinks** — URLs in routine items are auto-linked and open in new tabs
+- **Onboarding tutorial** — welcome screen + "Getting Started" checklist for new users
+- **PWA configuration** — manifest, icons, service worker, installable on home screen
+- **Extended due window** — routines stay visible in "Earlier today" section until end of day or completion
+
+### Remaining MVP Features
+- **Push notifications** — Service Worker + Notification API
+- **Backend integration** — Supabase/Firebase
+
+### Deferred (Someday)
+- Pause mode (global toggle to silence reminders)
+- Message center (notification inbox for missed routines across days)
+- Location-based triggers
+- Calendar integration
+- Templates/sharing
+- Time estimates per item
+- Native apps
+
+## Decision Log
+
+### 2026-01-16: Extended Due Window ("Earlier Today")
+
+**Context**: The 5-minute "due" window was too short — users who didn't open the app immediately would miss the highlight entirely.
+
+**Decision**: Two-tier due system:
+1. **"Due now"** (0–5 min after scheduled time) — Full color button with pulse animation
+2. **"Earlier today"** (5+ min after, same day, not completed) — Full color button, no pulse, shows scheduled time
+
+**Implementation**:
+- `useRoutineReminders.ts` checks for both states
+- Routines in "Earlier today" stay visible until midnight or until completed
+- Home screen shows three sections: "Due now", "Earlier today", "Other routines"
+- Section headers only appear when relevant (no empty sections)
+
+**Rationale**: Users can catch up on missed routines without guilt. No backlog that grows indefinitely — resets at midnight. Aligns with "zero guilt" philosophy.
+
+**Future consideration**: Message center for reviewing missed routines across multiple days (deferred).
+
+### 2026-01-16: PWA Configuration
+
+**Context**: Make the app installable on home screens and work offline.
+
+**Implementation**:
+- vite-plugin-pwa with Workbox for service worker generation
+- Manifest with theme_color `#578FAD` (misty) and background_color `#F6F1E7` (cream)
+- Icons: 192x192 and 512x512 PNGs with misty blue background and "i" letter
+- Offline support via Workbox precaching of all static assets
+- Apple-specific meta tags for iOS PWA support
+
+**Icon generation**: `scripts/generate-icons.js` creates icons programmatically using canvas. Run `node scripts/generate-icons.js` if icons need regeneration.
+
+### 2026-01-16: Onboarding Tutorial Approach
+
+**Context**: Need to communicate how the app works without a lengthy tutorial or onboarding flow.
+
+**Decision**: The tutorial IS a routine. New users get a pre-defined checklist that walks them through the app's core features by doing.
+
+**Implementation**:
+- On first launch (no existing routines), auto-create a "Getting Started" routine
+- Welcome message: "We drafted your first checklist for you. It will lead you through some first steps."
+- Checklist items guide the user through: creating a routine, setting a trigger, completing items, etc.
+- User can delete it like any other routine once done
+
+**Rationale**: Learning by doing aligns with the "frictionless" philosophy. No modal tutorials, no coach marks — just a checklist they complete and move on from.
+
+### 2026-01-16: Clickable Hyperlinks in Routine Items
+
+**Context**: Users may include URLs in routine items (e.g., links to documents, tools, or resources needed for a task).
+
+**Decision**: Auto-detect URLs in item text and render them as clickable links that open in a new tab.
+
+**Implementation details**:
+- URLs starting with `http://`, `https://`, or `www.` are detected
+- Links open with `target="_blank"` and `rel="noopener noreferrer"` for security
+- Click propagation is stopped so clicking a link doesn't toggle the checkbox
+- Links styled with `text-misty underline` to be visible but not distracting
+
+### 2026-01-16: Color Palette
+
+**Context**: Needed a visual language that aligns with the "invisible until needed" and "zero guilt" philosophy.
+
+**Decision**: Reduced, desaturated color palette with cream as the dominant background.
+
+**Rationale**: The app should feel calm, not demanding. Colors guide focus gently toward the call-to-action rather than competing for attention. This supports the core principle of being a quiet servant, not an attention-seeking coach.
+
+### 2026-01-16: History View Design
+
+**Context**: Needed to implement completion history without it feeling like a "report card" (violating zero-guilt principle).
+
+**Decisions**:
+1. **Per-routine only** — No global activity dashboard. History is accessed from each routine's edit view.
+2. **Last 10 completions** — Simple, bounded scope. No infinite scroll or pagination.
+3. **No checked-item tracking** — A completion is a completion. Users may skip items (e.g., "no emails to process today") and that's fine. We don't show partial completion data.
+4. **Gentle summary** — Shows total count and most recent date in a kind tone: "You've completed this 12 times. Most recently on Monday, Jan 13."
+5. **Date list** — Recent completions shown as simple date chips, no color coding or success indicators.
+6. **Entry point** — Lives in RoutineEditView between trigger config and delete section.
+
+**Rationale**: History should feel like flipping through a logbook, not reviewing performance metrics. Show *what happened*, not *how well you did*.
