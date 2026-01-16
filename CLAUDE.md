@@ -31,6 +31,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 Do not wait to be asked — update CLAUDE.md as part of completing any task.
 
+**Git Workflow**: Always create a feature branch before starting work on new features or changes:
+```bash
+git checkout -b feature/your-feature-name
+```
+Commit to the branch, then create a PR to merge into `main`.
+
 ## Project Overview
 
 Inch is a lightweight Progressive Web App for managing recurring personal routines. The core philosophy is "tiny rituals, effortlessly remembered" — the app holds checklists for recurring routines and gently reminds users when it's time to execute them.
@@ -175,6 +181,7 @@ src/
 - **Backend integration** — Supabase/Firebase
 
 ### Deferred (Someday)
+- **Test suite** — Add comprehensive tests after MVP feedback confirms which features to keep/build
 - Pause mode (global toggle to silence reminders)
 - Message center (notification inbox for missed routines across days)
 - Location-based triggers
