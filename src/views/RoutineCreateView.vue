@@ -1,0 +1,312 @@
+<script setup lang="ts">
+import { ref, computed, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
+import { useRoutinesStore } from '@/stores/routines'
+import type { Trigger, Weekday, RecurrencePattern } from '@/types/routine'
+
+const router = useRouter()
+const store = useRoutinesStore()
+
+// Form state
+const name = ref('')
+const items = ref<string[]>([''])
+const triggerType = ref<'manual' | 'time'>('manual')
+const time = ref('09:00')
+const recurrence = ref<RecurrencePattern>('weekly')
+const weekdays = ref<Weekday[]>(['mon'])
+const monthDay = ref(1)
+
+// Refs for input elements
+const itemInputs = ref<HTMLInputElement[]>([])
+
+const canSave = computed(() => {
+  const hasName = name.value.trim().length > 0
+  const hasItems = items.value.some((item) => item.trim().length > 0)
+  const hasValidTrigger =
+    triggerType.value === 'manual' ||
+    (triggerType.value === 'time' &&
+      (recurrence.value !== 'weekly' || weekdays.value.length > 0))
+  return hasName && hasItems && hasValidTrigger
+})
+
+const weekdayOptions: { value: Weekday; label: string }[] = [
+  { value: 'mon', label: 'Mon' },
+  { value: 'tue', label: 'Tue' },
+  { value: 'wed', label: 'Wed' },
+  { value: 'thu', label: 'Thu' },
+  { value: 'fri', label: 'Fri' },
+  { value: 'sat', label: 'Sat' },
+  { value: 'sun', label: 'Sun' },
+]
+
+function addItem() {
+  items.value.push('')
+}
+
+function handleItemKeydown(event: KeyboardEvent, index: number) {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    items.value.push('')
+    nextTick(() => {
+      const newInput = itemInputs.value[index + 1]
+      if (newInput) {
+        newInput.focus()
+      }
+    })
+  }
+}
+
+function removeItem(index: number) {
+  if (items.value.length > 1) {
+    items.value.splice(index, 1)
+  }
+}
+
+function toggleWeekday(day: Weekday) {
+  const index = weekdays.value.indexOf(day)
+  if (index === -1) {
+    weekdays.value.push(day)
+  } else if (weekdays.value.length > 1) {
+    weekdays.value.splice(index, 1)
+  }
+}
+
+function handleCancel() {
+  router.back()
+}
+
+function handleSave() {
+  if (!canSave.value) return
+
+  const filteredItems = items.value
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0)
+
+  let trigger: Trigger
+  if (triggerType.value === 'manual') {
+    trigger = { type: 'manual', enabled: true }
+  } else {
+    trigger = {
+      type: 'time',
+      enabled: true,
+      time: time.value,
+      recurrence: recurrence.value,
+      ...(recurrence.value === 'weekly' && { weekdays: [...weekdays.value] }),
+      ...(recurrence.value === 'monthly' && { monthDay: monthDay.value }),
+    }
+  }
+
+  store.createRoutine(name.value.trim(), filteredItems, trigger)
+  router.push({ name: 'routines' })
+}
+</script>
+
+<template>
+  <div class="min-h-screen bg-cream">
+    <header class="bg-white border-b border-cream-dark">
+      <div class="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
+        <button
+          @click="handleCancel"
+          class="text-sm text-gray-500 hover:text-misty"
+        >
+          Cancel
+        </button>
+        <h1 class="text-lg font-medium text-misty-dark">New routine</h1>
+        <button
+          @click="handleSave"
+          :disabled="!canSave"
+          class="text-sm font-medium text-misty hover:text-misty-dark disabled:text-gray-300 disabled:cursor-not-allowed"
+        >
+          Save
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 py-6 space-y-6">
+      <!-- Name -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Name
+        </label>
+        <input
+          v-model="name"
+          type="text"
+          placeholder="e.g., Monday morning"
+          class="w-full px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty"
+        />
+      </div>
+
+      <!-- Checklist items -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Checklist
+        </label>
+        <div class="space-y-2">
+          <div
+            v-for="(item, index) in items"
+            :key="index"
+            class="flex items-center gap-2"
+          >
+            <input
+              :ref="(el) => { if (el) itemInputs[index] = el as HTMLInputElement }"
+              v-model="items[index]"
+              type="text"
+              :placeholder="`Item ${index + 1}`"
+              class="flex-1 px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty"
+              @keydown="handleItemKeydown($event, index)"
+            />
+            <button
+              v-if="items.length > 1"
+              @click="removeItem(index)"
+              class="p-2 text-gray-400 hover:text-scarlet"
+              aria-label="Remove item"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+          <button
+            @click="addItem"
+            class="w-full py-2 text-sm text-misty border border-dashed border-misty-light rounded-lg hover:border-misty hover:bg-misty/5"
+          >
+            + Add item
+          </button>
+        </div>
+      </div>
+
+      <!-- Trigger type -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          When to remind
+        </label>
+        <div class="flex gap-2">
+          <button
+            @click="triggerType = 'manual'"
+            :class="[
+              'flex-1 py-2 px-4 text-sm font-medium rounded-lg border transition-colors',
+              triggerType === 'manual'
+                ? 'bg-misty text-white border-misty'
+                : 'bg-white text-gray-700 border-cream-dark hover:border-misty-light',
+            ]"
+          >
+            Manual
+          </button>
+          <button
+            @click="triggerType = 'time'"
+            :class="[
+              'flex-1 py-2 px-4 text-sm font-medium rounded-lg border transition-colors',
+              triggerType === 'time'
+                ? 'bg-misty text-white border-misty'
+                : 'bg-white text-gray-700 border-cream-dark hover:border-misty-light',
+            ]"
+          >
+            Scheduled
+          </button>
+        </div>
+      </div>
+
+      <!-- Time trigger options -->
+      <div v-if="triggerType === 'time'" class="space-y-4">
+        <!-- Time -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Time
+          </label>
+          <input
+            v-model="time"
+            type="time"
+            class="px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty"
+          />
+        </div>
+
+        <!-- Recurrence -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Repeat
+          </label>
+          <div class="flex gap-2">
+            <button
+              @click="recurrence = 'daily'"
+              :class="[
+                'py-2 px-4 text-sm font-medium rounded-lg border transition-colors',
+                recurrence === 'daily'
+                  ? 'bg-misty text-white border-misty'
+                  : 'bg-white text-gray-700 border-cream-dark hover:border-misty-light',
+              ]"
+            >
+              Daily
+            </button>
+            <button
+              @click="recurrence = 'weekly'"
+              :class="[
+                'py-2 px-4 text-sm font-medium rounded-lg border transition-colors',
+                recurrence === 'weekly'
+                  ? 'bg-misty text-white border-misty'
+                  : 'bg-white text-gray-700 border-cream-dark hover:border-misty-light',
+              ]"
+            >
+              Weekly
+            </button>
+            <button
+              @click="recurrence = 'monthly'"
+              :class="[
+                'py-2 px-4 text-sm font-medium rounded-lg border transition-colors',
+                recurrence === 'monthly'
+                  ? 'bg-misty text-white border-misty'
+                  : 'bg-white text-gray-700 border-cream-dark hover:border-misty-light',
+              ]"
+            >
+              Monthly
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekdays (for weekly) -->
+        <div v-if="recurrence === 'weekly'">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            On days
+          </label>
+          <div class="flex gap-1">
+            <button
+              v-for="day in weekdayOptions"
+              :key="day.value"
+              @click="toggleWeekday(day.value)"
+              :class="[
+                'w-10 h-10 text-sm font-medium rounded-lg border transition-colors',
+                weekdays.includes(day.value)
+                  ? 'bg-desert text-white border-desert'
+                  : 'bg-white text-gray-700 border-cream-dark hover:border-desert-light',
+              ]"
+            >
+              {{ day.label.charAt(0) }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Month day (for monthly) -->
+        <div v-if="recurrence === 'monthly'">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            On day
+          </label>
+          <select
+            v-model="monthDay"
+            class="px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty"
+          >
+            <option v-for="day in 31" :key="day" :value="day">{{ day }}</option>
+          </select>
+        </div>
+      </div>
+    </main>
+  </div>
+</template>
