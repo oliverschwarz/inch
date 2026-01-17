@@ -77,11 +77,28 @@ The app runs at `http://localhost:5173`
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start dev server with hot reload |
-| `npm run build` | Type-check and build for production |
+| `npm run build` | Type-check and build for production (root path) |
 | `npm run preview` | Preview production build locally |
 | `npm run lint` | Run ESLint |
 | `npm run lint:fix` | Fix ESLint issues |
 | `npm run format` | Format code with Prettier |
+
+### Deploying to a Subpath
+
+By default, the build assumes deployment at the root (`/`). To deploy under a subpath (e.g., `https://example.com/inch/`), set the `VITE_BASE_PATH` environment variable:
+
+```bash
+# Build for https://example.com/inch/
+VITE_BASE_PATH=/inch/ npm run build
+
+# Build for https://example.com/myapp/
+VITE_BASE_PATH=/myapp/ npm run build
+
+# Build for root (default)
+npm run build
+```
+
+The built files will be in the `dist/` folder, ready to deploy to your web server.
 
 ### Regenerate PWA Icons
 
