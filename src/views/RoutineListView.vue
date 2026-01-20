@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoutinesStore } from '@/stores/routines'
 import { useRoutineReminders } from '@/composables/useRoutineReminders'
@@ -15,6 +15,10 @@ const {
   earlierTodayRoutines,
   otherRoutines,
 } = useRoutineReminders()
+
+const appVersion = __APP_VERSION__
+const fileInput = ref<HTMLInputElement | null>(null)
+const importError = ref<string | null>(null)
 
 const hasRoutines = computed(() => store.routines.length > 0)
 const showWelcome = computed(
@@ -37,13 +41,75 @@ function handleEditRoutine(routineId: string) {
 function handleGetStarted() {
   store.createTutorialRoutine()
 }
+
+function handleExport() {
+  const data = store.exportData()
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const date = new Date().toISOString().split('T')[0]
+  const filename = `inch-backup-${date}.json`
+
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+function handleImportClick() {
+  importError.value = null
+  fileInput.value?.click()
+}
+
+function handleFileSelect(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    try {
+      const content = e.target?.result as string
+      const data = JSON.parse(content)
+
+      const validation = store.validateImportData(data)
+      if (!validation.valid) {
+        importError.value = validation.error || 'Invalid backup file.'
+        return
+      }
+
+      const hasExistingData = store.routines.length > 0 || store.completions.length > 0
+      if (hasExistingData) {
+        const confirmed = confirm('This will replace your existing routines and completion history. Continue?')
+        if (!confirmed) {
+          importError.value = null
+          return
+        }
+      }
+
+      store.importData(data)
+      importError.value = null
+    } catch {
+      importError.value = "This file doesn't appear to be a valid Inch backup."
+    }
+  }
+  reader.onerror = () => {
+    importError.value = 'Failed to read the file. Please try again.'
+  }
+  reader.readAsText(file)
+
+  // Reset the input so the same file can be selected again
+  target.value = ''
+}
 </script>
 
 <template>
-  <div class="min-h-screen bg-cream">
+  <div class="min-h-screen bg-cream pb-20">
     <header class="bg-white border-b border-cream-dark">
       <div class="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
-        <h1 class="text-xl font-light text-misty-dark">Inch</h1>
+        <h1 class="text-xl font-bold text-misty">inch</h1>
         <button
           @click="handleCreateRoutine"
           class="px-4 py-2 text-sm font-medium text-white bg-misty rounded-lg hover:bg-misty-dark transition-colors"
@@ -127,5 +193,44 @@ function handleGetStarted() {
         </button>
       </div>
     </main>
+
+    <!-- Footer with import/export and version -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-cream border-t border-cream-dark">
+      <div class="max-w-lg mx-auto px-4 py-3">
+        <!-- Import/Export controls -->
+        <div class="flex items-center justify-center gap-4 mb-2">
+          <button
+            @click="handleExport"
+            class="text-xs text-slate hover:text-slate-dark transition-colors"
+          >
+            Export data
+          </button>
+          <span class="text-slate-light">|</span>
+          <button
+            @click="handleImportClick"
+            class="text-xs text-slate hover:text-slate-dark transition-colors"
+          >
+            Import data
+          </button>
+          <input
+            ref="fileInput"
+            type="file"
+            accept=".json"
+            class="hidden"
+            @change="handleFileSelect"
+          />
+        </div>
+
+        <!-- Import error message -->
+        <p v-if="importError" class="text-xs text-scarlet text-center mb-2">
+          {{ importError }}
+        </p>
+
+        <!-- Version number -->
+        <p class="text-xs text-slate text-center">
+          v{{ appVersion }}
+        </p>
+      </div>
+    </footer>
   </div>
 </template>

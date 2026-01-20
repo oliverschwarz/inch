@@ -43,6 +43,13 @@ function saveToStorage<T>(key: string, data: T): void {
   localStorage.setItem(key, JSON.stringify(data))
 }
 
+export interface ExportData {
+  version: string
+  exportedAt: string
+  routines: Routine[]
+  completions: Completion[]
+}
+
 export const useRoutinesStore = defineStore('routines', () => {
   // State
   const routines = ref<Routine[]>(loadFromStorage(STORAGE_KEYS.routines, []))
@@ -312,6 +319,59 @@ export const useRoutinesStore = defineStore('routines', () => {
     saveToStorage(STORAGE_KEYS.hasSeenWelcome, true)
   }
 
+  // Import/Export
+  function exportData(): ExportData {
+    return {
+      version: '1',
+      exportedAt: new Date().toISOString(),
+      routines: routines.value,
+      completions: completions.value,
+    }
+  }
+
+  function validateImportData(data: unknown): { valid: boolean; error?: string } {
+    if (!data || typeof data !== 'object') {
+      return { valid: false, error: "This file doesn't appear to be a valid Inch backup." }
+    }
+
+    const d = data as Record<string, unknown>
+
+    if (!d.version || typeof d.version !== 'string') {
+      return { valid: false, error: 'This backup file is missing version information.' }
+    }
+
+    if (!Array.isArray(d.routines)) {
+      return { valid: false, error: 'This backup file is missing routine data.' }
+    }
+
+    if (!Array.isArray(d.completions)) {
+      return { valid: false, error: 'This backup file is missing completion data.' }
+    }
+
+    // Basic validation of routine structure
+    for (const routine of d.routines) {
+      if (!routine || typeof routine !== 'object') {
+        return { valid: false, error: 'This backup file contains invalid routine data.' }
+      }
+      const r = routine as Record<string, unknown>
+      if (!r.id || !r.name || !Array.isArray(r.items) || !r.trigger) {
+        return { valid: false, error: 'This backup file contains incomplete routine data.' }
+      }
+    }
+
+    return { valid: true }
+  }
+
+  function importData(data: ExportData): void {
+    routines.value = data.routines
+    completions.value = data.completions
+    activeRoutine.value = null
+
+    persistRoutines()
+    persistCompletions()
+    persistActiveRoutine()
+  }
+
   return {
     // State
     routines,
@@ -347,5 +407,10 @@ export const useRoutinesStore = defineStore('routines', () => {
     // Onboarding actions
     createTutorialRoutine,
     markWelcomeSeen,
+
+    // Import/Export actions
+    exportData,
+    validateImportData,
+    importData,
   }
 })

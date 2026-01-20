@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `0.1.1`
+**Current**: `0.1.2`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase
@@ -203,6 +203,9 @@ src/
 - **PWA configuration** — manifest, icons, service worker, installable on home screen
 - **Extended due window** — routines stay visible in "Earlier today" section until end of day or completion
 - **Drag-and-drop item reordering** — checklist items can be reordered in edit mode via drag handles
+- **Version display** — app version shown in footer on home screen, read dynamically from package.json
+- **App branding** — "inch" displayed in lowercase bold with misty color
+- **Data import/export** — backup and restore routines via JSON files
 
 ### Remaining MVP Features
 - **Push notifications** — Service Worker + Notification API
@@ -334,3 +337,55 @@ src/
 - No confirmation needed (aligns with "frictionless" philosophy)
 
 **Rationale**: Drag-and-drop is the most intuitive way to reorder items on both desktop and mobile. The subtle drag handle respects the calm aesthetic while providing clear affordance for the interaction.
+
+### 2026-01-20: Version Display and App Branding
+
+**Context**: Users need to know which version of the app they're using, especially for bug reports and to verify updates.
+
+**Decision**: Display version number in a subtle footer on the home screen, and update app name to lowercase bold "inch" for consistent branding.
+
+**Implementation**:
+- Version read dynamically from `package.json` via Vite's `define` configuration
+- `__APP_VERSION__` global constant exposed at build time
+- Type declaration added to `env.d.ts`
+- Footer positioned fixed at bottom with subtle slate text styling
+- App name in header changed from "Inch" (light) to "inch" (bold, misty color)
+
+**Design choices**:
+- Version format: `v0.1.2` (common convention)
+- Position: fixed footer, centered, small text
+- Color: slate (unobtrusive, doesn't compete with routines)
+- Lowercase "inch": modern, approachable branding
+
+### 2026-01-20: Data Import/Export
+
+**Context**: Since data is stored in localStorage (device-only), users need a way to back up their data and transfer it between devices.
+
+**Decision**: Add import/export functionality accessible from the home screen footer.
+
+**Implementation**:
+- **Export**: Downloads JSON file with filename `inch-backup-YYYY-MM-DD.json`
+- **Import**: File picker for `.json` files with validation
+- Export data structure:
+  ```json
+  {
+    "version": "1",
+    "exportedAt": "ISO timestamp",
+    "routines": [...],
+    "completions": [...]
+  }
+  ```
+- Validation checks: JSON structure, version field, routines array, completions array, required routine fields
+- Confirmation dialog only shown if user has existing data (keeps it frictionless for empty imports)
+- Error messages are user-friendly: "This file doesn't appear to be a valid Inch backup."
+
+**Design choices**:
+- Placement: footer area below routines (unobtrusive)
+- Styling: small slate text links, matching version display
+- No success celebration (aligns with "frictionless" philosophy)
+- Simple confirm() dialog for overwrite warning (no custom modal needed)
+
+**Store methods added**:
+- `exportData()`: Returns structured backup object
+- `validateImportData()`: Validates backup structure before import
+- `importData()`: Replaces current data with imported data

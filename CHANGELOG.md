@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-01-20
+
+### Added
+- **Version display** - App version number shown in subtle footer on home screen
+- **App branding** - "inch" displayed in lowercase bold with misty color in header
+- **Data export** - Export all routines and completions as a JSON backup file
+- **Data import** - Import routines and completions from a backup file with validation
+
+### Changed
+- Home screen now includes a footer with import/export controls and version number
+- Footer uses subtle slate color styling to maintain focus on routines
+
 ## [0.1.1] - 2026-01-20
 
 ### Added
