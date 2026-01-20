@@ -3,6 +3,7 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useRoutinesStore } from '@/stores/routines'
 import type { Trigger, Weekday, RecurrencePattern } from '@/types/routine'
+import draggable from 'vuedraggable'
 
 const router = useRouter()
 const route = useRoute()
@@ -242,40 +243,67 @@ function cancelDelete() {
           Checklist
         </label>
         <div class="space-y-2">
-          <div
-            v-for="(item, index) in items"
-            :key="item.id"
-            class="flex items-center gap-2"
+          <draggable
+            v-model="items"
+            item-key="id"
+            handle=".drag-handle"
+            ghost-class="opacity-50"
+            drag-class="shadow-lg"
+            :animation="150"
+            class="space-y-2"
           >
-            <input
-              :ref="(el) => { if (el) itemInputs[index] = el as HTMLInputElement }"
-              v-model="item.text"
-              type="text"
-              :placeholder="`Item ${index + 1}`"
-              class="flex-1 px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty"
-              @keydown="handleItemKeydown($event, index)"
-            />
-            <button
-              v-if="items.length > 1"
-              @click="removeItem(index)"
-              class="p-2 text-gray-400 hover:text-scarlet"
-              aria-label="Remove item"
-            >
-              <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
+            <template #item="{ element: item, index }">
+              <div class="flex items-center gap-2 bg-white rounded-lg">
+                <!-- Drag handle -->
+                <button
+                  type="button"
+                  class="drag-handle p-2 text-slate cursor-grab active:cursor-grabbing hover:text-slate-dark touch-none"
+                  aria-label="Drag to reorder"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle cx="9" cy="5" r="1.5" />
+                    <circle cx="15" cy="5" r="1.5" />
+                    <circle cx="9" cy="12" r="1.5" />
+                    <circle cx="15" cy="12" r="1.5" />
+                    <circle cx="9" cy="19" r="1.5" />
+                    <circle cx="15" cy="19" r="1.5" />
+                  </svg>
+                </button>
+                <input
+                  :ref="(el) => { if (el) itemInputs[index] = el as HTMLInputElement }"
+                  v-model="item.text"
+                  type="text"
+                  :placeholder="`Item ${index + 1}`"
+                  class="flex-1 px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty"
+                  @keydown="handleItemKeydown($event, index)"
                 />
-              </svg>
-            </button>
-          </div>
+                <button
+                  v-if="items.length > 1"
+                  @click="removeItem(index)"
+                  class="p-2 text-gray-400 hover:text-scarlet"
+                  aria-label="Remove item"
+                >
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </template>
+          </draggable>
           <button
             @click="addItem"
             class="w-full py-2 text-sm text-misty border border-dashed border-misty-light rounded-lg hover:border-misty hover:bg-misty/5"

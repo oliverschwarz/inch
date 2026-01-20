@@ -8,13 +8,23 @@ const router = useRouter()
 const route = useRoute()
 const store = useRoutinesStore()
 
+// Truncate URL for display while keeping full href
+function truncateUrl(url: string, maxLength: number = 40): string {
+  if (url.length <= maxLength) return url
+  // Show beginning and end with ellipsis in middle
+  const start = url.slice(0, Math.floor(maxLength * 0.6))
+  const end = url.slice(-Math.floor(maxLength * 0.25))
+  return `${start}...${end}`
+}
+
 // Convert URLs in text to clickable links
 function linkifyText(text: string): string {
   const urlPattern = /(\bhttps?:\/\/[^\s<>[\]]+|\bwww\.[^\s<>[\]]+)/gi
   return text.replace(urlPattern, (url) => {
     const href = url.startsWith('www.') ? `https://${url}` : url
-    const escaped = escapeHtml(url)
-    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-misty underline hover:text-misty-dark" data-link="true">${escaped}</a>`
+    const displayUrl = truncateUrl(url)
+    const escapedDisplay = escapeHtml(displayUrl)
+    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-misty underline hover:text-misty-dark inline-block max-w-full align-bottom" style="word-break: break-all;" data-link="true" title="${escapeHtml(url)}">${escapedDisplay}</a>`
   })
 }
 

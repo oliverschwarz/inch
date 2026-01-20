@@ -8,8 +8,6 @@ import RoutineCard from '@/components/RoutineCard.vue'
 const router = useRouter()
 const store = useRoutinesStore()
 const {
-  isRoutineDue,
-  isRoutineDueEarlier,
   getEarlierDueTime,
   hasDueRoutines,
   hasDueEarlierRoutines,

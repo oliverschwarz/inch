@@ -25,5 +25,8 @@ npm-debug.log*
 # TypeScript cache
 *.tsbuildinfo
 
+# Vite cache
+.vite
+
 # PWA generated files
 dev-dist

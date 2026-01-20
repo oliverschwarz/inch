@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `0.1.0` (MVP)
+**Current**: `0.1.1`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase
@@ -31,11 +31,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 Do not wait to be asked — update CLAUDE.md as part of completing any task.
 
-**Git Workflow**: Always create a feature branch before starting work on new features or changes:
-```bash
-git checkout -b feature/your-feature-name
-```
-Commit to the branch, then create a PR to merge into `main`.
+**Git Workflow**:
+
+1. **Feature Development**: Always create a feature branch before starting work:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+   Commit to the branch, then create a PR to merge into `main`.
+
+2. **Release Process**: After a version is tested and approved by the user:
+   ```bash
+   # Create an annotated release tag
+   git tag -a v0.1.1 -m "Release 0.1.1"
+
+   # Create a release branch from the tag
+   git checkout -b release/v0.1.1
+
+   # Push the tag and branch to remote
+   git push origin v0.1.1
+   git push origin release/v0.1.1
+
+   # Return to main branch for continued development
+   git checkout main
+   ```
+
+3. **Release Checklist**:
+   - [ ] All features tested and approved by user
+   - [ ] CHANGELOG.md updated (see Release Notes Process above)
+   - [ ] Version number updated in `package.json` and `CLAUDE.md`
+   - [ ] Release tag created (`v0.x.x`)
+   - [ ] Release branch created (`release/v0.x.x`)
+   - [ ] Tag and branch pushed to remote
+   - [ ] Returned to `main` branch
 
 ## Project Overview
 
@@ -171,10 +198,11 @@ src/
 - Frictionless checklist completion flow
 - Routine list, create, edit, and active views
 - **History view** — per-routine completion history in edit view
-- **Clickable hyperlinks** — URLs in routine items are auto-linked and open in new tabs
+- **Clickable hyperlinks** — URLs in routine items are auto-linked and open in new tabs (with truncated display for long URLs)
 - **Onboarding tutorial** — welcome screen + "Getting Started" checklist for new users
 - **PWA configuration** — manifest, icons, service worker, installable on home screen
 - **Extended due window** — routines stay visible in "Earlier today" section until end of day or completion
+- **Drag-and-drop item reordering** — checklist items can be reordered in edit mode via drag handles
 
 ### Remaining MVP Features
 - **Push notifications** — Service Worker + Notification API
@@ -270,3 +298,39 @@ src/
 6. **Entry point** — Lives in RoutineEditView between trigger config and delete section.
 
 **Rationale**: History should feel like flipping through a logbook, not reviewing performance metrics. Show *what happened*, not *how well you did*.
+
+### 2026-01-20: Hyperlink Display Truncation
+
+**Context**: Long URLs in routine items were breaking container layouts, making the UI look broken and harder to read.
+
+**Decision**: Truncate displayed URL text while preserving full href for functionality.
+
+**Implementation**:
+- URLs longer than 40 characters are truncated with ellipsis in the middle (e.g., `https://example.com/ver...path/page`)
+- Display shows ~60% of start and ~25% of end to preserve recognizable parts
+- Full URL remains in `href` attribute and shown on hover via `title` attribute
+- Added `word-break: break-all` fallback for edge cases
+
+**Rationale**: Users need to see enough of the URL to recognize where it leads, but not so much that it breaks the layout. The middle-truncation approach preserves the domain (start) and often the filename (end).
+
+### 2026-01-20: Drag-and-Drop Item Reordering
+
+**Context**: Users needed a way to reorder checklist items in edit mode. The previous implementation required deleting and re-adding items to change order.
+
+**Decision**: Add drag-and-drop sorting with visible drag handles using vuedraggable.
+
+**Implementation**:
+- Added `vuedraggable@next` dependency for Vue 3 compatibility
+- Drag handles use a 6-dot grip pattern (two columns of three dots), styled in slate color
+- Handles appear on left side of each item, always visible in edit mode
+- Smooth 150ms animation during drag operations
+- Ghost class (50% opacity) provides clear feedback during drag
+- Item order is saved to Pinia store on save
+
+**Design choices**:
+- Handle icon: 6-dot grip (common mobile pattern, unambiguous affordance)
+- Handle color: slate (subtle but visible, matches disabled/muted UI elements)
+- Handle position: left side (standard list reordering convention)
+- No confirmation needed (aligns with "frictionless" philosophy)
+
+**Rationale**: Drag-and-drop is the most intuitive way to reorder items on both desktop and mobile. The subtle drag handle respects the calm aesthetic while providing clear affordance for the interaction.
