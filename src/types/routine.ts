@@ -34,6 +34,7 @@ export type RoutineColor =
 export interface Routine {
   id: string
   name: string
+  note?: string // Optional reminder text (max 150 characters, plain text only)
   color: RoutineColor
   items: RoutineItem[]
   trigger: Trigger

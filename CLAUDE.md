@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `0.1.2`
+**Current**: `0.1.3`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase
@@ -168,6 +168,47 @@ src/
 └── views/          # Page-level components
 ```
 
+## UI Glossary
+
+### Screens (Views)
+
+| Screen | File | Description |
+|--------|------|-------------|
+| **Home Screen** | `RoutineListView.vue` | Main screen showing all routines in sections (Due now, Earlier today, Other routines). Contains welcome screen for first-time users and footer with import/export controls. |
+| **Create Screen** | `RoutineCreateView.vue` | Form for creating a new routine. |
+| **Edit Screen** | `RoutineEditView.vue` | Form for editing an existing routine. Also shows completion history and delete option. |
+| **Active Screen** | `RoutineActiveView.vue` | Checklist execution view when a routine is started. Shows note, progress bar, and tappable items. |
+
+### Components
+
+| Component | File | Description |
+|-----------|------|-------------|
+| **Routine Card** | `RoutineCard.vue` | Card displaying a routine on the home screen. Shows name, item count, trigger info, and Start/Edit buttons. |
+
+### Input Fields
+
+| Field | Screen(s) | Description |
+|-------|-----------|-------------|
+| **Name** | Create, Edit | Text input for routine name (required). |
+| **Note** | Create, Edit | Textarea for optional reminder text. 150 character limit with countdown counter. Displayed on Active Screen above progress bar. |
+| **Checklist Items** | Create, Edit | List of text inputs for routine steps. Supports drag-and-drop reordering (Edit only). |
+| **Trigger Type** | Create, Edit | Toggle between "Manual" and "Scheduled". |
+| **Time** | Create, Edit | Time picker for scheduled triggers. |
+| **Recurrence** | Create, Edit | Toggle between "Daily", "Weekly", "Monthly". |
+| **Weekdays** | Create, Edit | Day-of-week selector for weekly recurrence. |
+| **Month Day** | Create, Edit | Day-of-month dropdown for monthly recurrence. |
+
+### UI Sections
+
+| Section | Screen | Description |
+|---------|--------|-------------|
+| **Due Now** | Home | Routines currently due (within 5 minutes of scheduled time). Cards have pulsing Start button. |
+| **Earlier Today** | Home | Routines that were due earlier today but not yet completed. |
+| **Other Routines** | Home | All other routines (manual triggers, future scheduled). |
+| **History** | Edit | Shows completion count and recent completion dates. |
+| **Progress Bar** | Active | Visual indicator of checked items vs total items. |
+| **Footer** | Home | Contains Export/Import links and version number. |
+
 ## Concept Documents
 
 - `concept/2026-01-13-concept-paper.md` — Full product concept and user stories
@@ -206,6 +247,7 @@ src/
 - **Version display** — app version shown in footer on home screen, read dynamically from package.json
 - **App branding** — "inch" displayed in lowercase bold with misty color
 - **Data import/export** — backup and restore routines via JSON files
+- **Routine note field** — optional 150-character text field for reminders about a routine's purpose; shown in create/edit views and active view (above progress)
 
 ### Remaining MVP Features
 - **Push notifications** — Service Worker + Notification API
@@ -389,3 +431,27 @@ src/
 - `exportData()`: Returns structured backup object
 - `validateImportData()`: Validates backup structure before import
 - `importData()`: Replaces current data with imported data
+
+### 2026-01-25: Routine Note Field
+
+**Context**: Users wanted a way to add a brief reminder about what a routine is for, without turning it into a full notes feature.
+
+**Decision**: Add an optional note field (150 characters max) to each routine, editable in the edit screen.
+
+**Implementation**:
+- Added optional `note?: string` field to Routine type
+- 2-line textarea in RoutineCreateView and RoutineEditView below the routine name
+- Character counter counts down from 150, turns red when <20 characters remaining
+- Input sanitized to strip HTML tags (plain text only)
+- Note displayed in RoutineActiveView above progress bar (italic, slate color)
+- Note included in export/import automatically (no migration needed)
+- Empty notes stored as `undefined` to keep data clean
+
+**Design choices**:
+- Character limit: 150 (enforces brevity, aligns with "tiny rituals" philosophy)
+- Counter style: subtle slate color, turns scarlet when nearly full
+- Placement: below name in forms, above progress in active view
+- Display style: italic slate text to differentiate from routine name
+- Not shown on home screen list (clutters the view)
+- Placeholder: "A short reminder about this routine..."
+- No markup support (keeps it simple and focused)

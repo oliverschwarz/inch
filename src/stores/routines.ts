@@ -113,12 +113,14 @@ export const useRoutinesStore = defineStore('routines', () => {
   function createRoutine(
     name: string,
     items: string[],
-    trigger: Trigger
+    trigger: Trigger,
+    note?: string
   ): Routine {
     const now = new Date().toISOString()
     const routine: Routine = {
       id: generateId(),
       name,
+      note: note || undefined,
       color: getNextColor(),
       items: items.map((text) => ({ id: generateId(), text })),
       trigger,
@@ -132,12 +134,13 @@ export const useRoutinesStore = defineStore('routines', () => {
 
   function updateRoutine(
     id: string,
-    updates: Partial<Pick<Routine, 'name' | 'trigger'>>
+    updates: Partial<Pick<Routine, 'name' | 'note' | 'trigger'>>
   ): Routine | null {
     const routine = routines.value.find((r) => r.id === id)
     if (!routine) return null
 
     if (updates.name !== undefined) routine.name = updates.name
+    if (updates.note !== undefined) routine.note = updates.note
     if (updates.trigger !== undefined) routine.trigger = updates.trigger
     routine.updatedAt = new Date().toISOString()
 

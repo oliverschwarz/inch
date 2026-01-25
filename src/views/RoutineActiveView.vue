@@ -115,6 +115,11 @@ function handleAbandon() {
     </header>
 
     <main v-if="routine" class="max-w-lg mx-auto px-4 py-6">
+      <!-- Note -->
+      <p v-if="routine.note" class="text-sm text-slate mb-4 italic">
+        {{ routine.note }}
+      </p>
+
       <!-- Progress indicator -->
       <div class="mb-6">
         <div class="flex justify-between text-sm text-gray-500 mb-1">
