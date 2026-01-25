@@ -10,8 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 - **Routine note field** — Optional 150-character text field for reminders about a routine's purpose
 - Note field available in both create and edit views
-- Notes displayed on home screen below routine name
-- Notes displayed in active view above progress bar
+- Notes displayed in active view above progress bar (reminds user of routine's purpose)
 - Character counter shows remaining characters, turns red when nearly full
 - Notes included in export/import automatically
 

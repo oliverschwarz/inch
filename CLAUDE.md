@@ -206,7 +206,7 @@ src/
 - **Version display** — app version shown in footer on home screen, read dynamically from package.json
 - **App branding** — "inch" displayed in lowercase bold with misty color
 - **Data import/export** — backup and restore routines via JSON files
-- **Routine note field** — optional 150-character text field for reminders about a routine's purpose; shown in create/edit views, active view (above progress), and home screen list
+- **Routine note field** — optional 150-character text field for reminders about a routine's purpose; shown in create/edit views and active view (above progress)
 
 ### Remaining MVP Features
 - **Push notifications** — Service Worker + Notification API
@@ -403,7 +403,6 @@ src/
 - Character counter counts down from 150, turns red when <20 characters remaining
 - Input sanitized to strip HTML tags (plain text only)
 - Note displayed in RoutineActiveView above progress bar (italic, slate color)
-- Note displayed in RoutineCard on home screen below routine name (italic, slate, 2-line clamp)
 - Note included in export/import automatically (no migration needed)
 - Empty notes stored as `undefined` to keep data clean
 
@@ -412,5 +411,6 @@ src/
 - Counter style: subtle slate color, turns scarlet when nearly full
 - Placement: below name in forms, above progress in active view
 - Display style: italic slate text to differentiate from routine name
+- Not shown on home screen list (clutters the view)
 - Placeholder: "A short reminder about this routine..."
 - No markup support (keeps it simple and focused)
