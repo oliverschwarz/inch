@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `0.2.0`
+**Current**: `0.3.0`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase
@@ -248,6 +248,7 @@ src/
 - **App branding** — "inch" displayed in lowercase bold with misty color
 - **Data import/export** — backup and restore routines via JSON files
 - **Routine note field** — optional 150-character text field for reminders about a routine's purpose; shown in create/edit views and active view (above progress)
+- **Drag-and-drop routine reordering** — routines on home screen can be reordered via drag handles; order persists to localStorage
 
 ### Remaining MVP Features
 - **Push notifications** — Service Worker + Notification API
@@ -455,3 +456,26 @@ src/
 - Not shown on home screen list (clutters the view)
 - Placeholder: "A short reminder about this routine..."
 - No markup support (keeps it simple and focused)
+
+### 2026-01-25: Drag-and-Drop Routine Reordering
+
+**Context**: Users wanted to control the order of routines on the home screen, rather than having them grouped into automatic "Due now" / "Earlier today" / "Other" sections.
+
+**Decision**: Replace the three-section layout with a single unified list that users can freely reorder via drag-and-drop.
+
+**Implementation**:
+- Added `reorderRoutines(routineIds: string[])` function to the Pinia store
+- Wrapped routine list in RoutineListView with `vuedraggable` component
+- Added 6-dot grip drag handle to RoutineCard component (left side)
+- Order persists to localStorage via existing `persistRoutines()` mechanism
+- Due status (pulse animation, time display) still shown on cards via props
+
+**Design choices**:
+- Unified list: User controls order entirely; no automatic grouping by due status
+- Drag handle: 6-dot grip pattern (consistent with checklist item reordering)
+- Handle position: left side of card, before content
+- Handle color: slate (subtle but visible)
+- Animation: 150ms smooth transition during drag
+- Ghost class: 50% opacity for clear feedback
+
+**Rationale**: Users have different mental models for organizing their routines (by priority, by context, by time of day). Automatic grouping by due status was helpful but restrictive. Giving users full control aligns with the "your servant, not your coach" principle.

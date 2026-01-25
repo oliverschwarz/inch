@@ -4,16 +4,15 @@ import { useRouter } from 'vue-router'
 import { useRoutinesStore } from '@/stores/routines'
 import { useRoutineReminders } from '@/composables/useRoutineReminders'
 import RoutineCard from '@/components/RoutineCard.vue'
+import draggable from 'vuedraggable'
 
 const router = useRouter()
 const store = useRoutinesStore()
 const {
   getEarlierDueTime,
   hasDueRoutines,
-  hasDueEarlierRoutines,
-  dueNowRoutines,
-  earlierTodayRoutines,
-  otherRoutines,
+  isRoutineDue,
+  isRoutineDueEarlier,
 } = useRoutineReminders()
 
 const appVersion = __APP_VERSION__
@@ -40,6 +39,11 @@ function handleEditRoutine(routineId: string) {
 
 function handleGetStarted() {
   store.createTutorialRoutine()
+}
+
+function handleReorder() {
+  const routineIds = store.routines.map((r) => r.id)
+  store.reorderRoutines(routineIds)
 }
 
 function handleExport() {
@@ -120,47 +124,29 @@ function handleFileSelect(event: Event) {
     </header>
 
     <main class="max-w-lg mx-auto px-4 py-6">
-      <div v-if="hasRoutines" class="space-y-6">
-        <!-- Due now section -->
-        <div v-if="dueNowRoutines.length > 0" class="space-y-3">
-          <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Due now</h2>
-          <RoutineCard
-            v-for="routine in dueNowRoutines"
-            :key="routine.id"
-            :routine="routine"
-            :is-due="true"
-            @start="handleStartRoutine"
-            @edit="handleEditRoutine"
-          />
-        </div>
-
-        <!-- Earlier today section -->
-        <div v-if="earlierTodayRoutines.length > 0" class="space-y-3">
-          <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Earlier today</h2>
-          <RoutineCard
-            v-for="routine in earlierTodayRoutines"
-            :key="routine.id"
-            :routine="routine"
-            :is-due-earlier="true"
-            :due-time="getEarlierDueTime(routine.id)"
-            :has-other-due="hasDueRoutines"
-            @start="handleStartRoutine"
-            @edit="handleEditRoutine"
-          />
-        </div>
-
-        <!-- Other routines -->
-        <div v-if="otherRoutines.length > 0" class="space-y-3">
-          <h2 v-if="hasDueRoutines || hasDueEarlierRoutines" class="text-sm font-medium text-gray-500 uppercase tracking-wide">Other routines</h2>
-          <RoutineCard
-            v-for="routine in otherRoutines"
-            :key="routine.id"
-            :routine="routine"
-            :has-other-due="hasDueRoutines"
-            @start="handleStartRoutine"
-            @edit="handleEditRoutine"
-          />
-        </div>
+      <div v-if="hasRoutines">
+        <draggable
+          v-model="store.routines"
+          item-key="id"
+          handle=".drag-handle"
+          ghost-class="opacity-50"
+          drag-class="shadow-lg"
+          :animation="150"
+          class="space-y-3"
+          @end="handleReorder"
+        >
+          <template #item="{ element: routine }">
+            <RoutineCard
+              :routine="routine"
+              :is-due="isRoutineDue(routine.id)"
+              :is-due-earlier="isRoutineDueEarlier(routine.id)"
+              :due-time="getEarlierDueTime(routine.id)"
+              :has-other-due="hasDueRoutines"
+              @start="handleStartRoutine"
+              @edit="handleEditRoutine"
+            />
+          </template>
+        </draggable>
       </div>
 
       <!-- Welcome screen for first-time users -->

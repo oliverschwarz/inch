@@ -233,6 +233,19 @@ export const useRoutinesStore = defineStore('routines', () => {
     return true
   }
 
+  function reorderRoutines(routineIds: string[]): boolean {
+    const routineMap = new Map(routines.value.map((r) => [r.id, r]))
+    const reordered = routineIds
+      .map((id) => routineMap.get(id))
+      .filter((routine): routine is Routine => routine !== undefined)
+
+    if (reordered.length !== routines.value.length) return false
+
+    routines.value = reordered
+    persistRoutines()
+    return true
+  }
+
   function startRoutine(routineId: string): ActiveRoutine | null {
     const routine = routines.value.find((r) => r.id === routineId)
     if (!routine) return null
@@ -399,6 +412,7 @@ export const useRoutinesStore = defineStore('routines', () => {
     updateItem,
     deleteItem,
     reorderItems,
+    reorderRoutines,
 
     // Active routine actions
     startRoutine,

@@ -151,6 +151,25 @@ function handleEdit() {
     ]"
   >
     <div class="flex items-start justify-between gap-4">
+      <!-- Drag handle -->
+      <button
+        type="button"
+        class="drag-handle p-1 text-slate cursor-grab active:cursor-grabbing hover:text-slate-dark touch-none shrink-0 -ml-1"
+        aria-label="Drag to reorder"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <circle cx="9" cy="5" r="1.5" />
+          <circle cx="15" cy="5" r="1.5" />
+          <circle cx="9" cy="12" r="1.5" />
+          <circle cx="15" cy="12" r="1.5" />
+          <circle cx="9" cy="19" r="1.5" />
+          <circle cx="15" cy="19" r="1.5" />
+        </svg>
+      </button>
       <div class="flex-1 min-w-0">
         <h3 class="text-lg font-medium text-gray-900 truncate">
           {{ routine.name }}
