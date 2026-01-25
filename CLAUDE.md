@@ -168,6 +168,47 @@ src/
 └── views/          # Page-level components
 ```
 
+## UI Glossary
+
+### Screens (Views)
+
+| Screen | File | Description |
+|--------|------|-------------|
+| **Home Screen** | `RoutineListView.vue` | Main screen showing all routines in sections (Due now, Earlier today, Other routines). Contains welcome screen for first-time users and footer with import/export controls. |
+| **Create Screen** | `RoutineCreateView.vue` | Form for creating a new routine. |
+| **Edit Screen** | `RoutineEditView.vue` | Form for editing an existing routine. Also shows completion history and delete option. |
+| **Active Screen** | `RoutineActiveView.vue` | Checklist execution view when a routine is started. Shows note, progress bar, and tappable items. |
+
+### Components
+
+| Component | File | Description |
+|-----------|------|-------------|
+| **Routine Card** | `RoutineCard.vue` | Card displaying a routine on the home screen. Shows name, item count, trigger info, and Start/Edit buttons. |
+
+### Input Fields
+
+| Field | Screen(s) | Description |
+|-------|-----------|-------------|
+| **Name** | Create, Edit | Text input for routine name (required). |
+| **Note** | Create, Edit | Textarea for optional reminder text. 150 character limit with countdown counter. Displayed on Active Screen above progress bar. |
+| **Checklist Items** | Create, Edit | List of text inputs for routine steps. Supports drag-and-drop reordering (Edit only). |
+| **Trigger Type** | Create, Edit | Toggle between "Manual" and "Scheduled". |
+| **Time** | Create, Edit | Time picker for scheduled triggers. |
+| **Recurrence** | Create, Edit | Toggle between "Daily", "Weekly", "Monthly". |
+| **Weekdays** | Create, Edit | Day-of-week selector for weekly recurrence. |
+| **Month Day** | Create, Edit | Day-of-month dropdown for monthly recurrence. |
+
+### UI Sections
+
+| Section | Screen | Description |
+|---------|--------|-------------|
+| **Due Now** | Home | Routines currently due (within 5 minutes of scheduled time). Cards have pulsing Start button. |
+| **Earlier Today** | Home | Routines that were due earlier today but not yet completed. |
+| **Other Routines** | Home | All other routines (manual triggers, future scheduled). |
+| **History** | Edit | Shows completion count and recent completion dates. |
+| **Progress Bar** | Active | Visual indicator of checked items vs total items. |
+| **Footer** | Home | Contains Export/Import links and version number. |
+
 ## Concept Documents
 
 - `concept/2026-01-13-concept-paper.md` — Full product concept and user stories
