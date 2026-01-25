@@ -113,12 +113,14 @@ export const useRoutinesStore = defineStore('routines', () => {
   function createRoutine(
     name: string,
     items: string[],
-    trigger: Trigger
+    trigger: Trigger,
+    note?: string
   ): Routine {
     const now = new Date().toISOString()
     const routine: Routine = {
       id: generateId(),
       name,
+      note: note || undefined,
       color: getNextColor(),
       items: items.map((text) => ({ id: generateId(), text })),
       trigger,

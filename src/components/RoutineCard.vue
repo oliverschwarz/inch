@@ -155,6 +155,9 @@ function handleEdit() {
         <h3 class="text-lg font-medium text-gray-900 truncate">
           {{ routine.name }}
         </h3>
+        <p v-if="routine.note" class="mt-1 text-sm text-slate italic line-clamp-2">
+          {{ routine.note }}
+        </p>
         <div class="mt-1 flex items-center gap-3 text-sm text-gray-500">
           <span>{{ itemCount }}</span>
           <span class="text-cream-dark">·</span>
