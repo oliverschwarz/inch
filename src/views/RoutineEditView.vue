@@ -41,6 +41,8 @@ function formatDateLong(isoDate: string): string {
 
 // Form state
 const name = ref('')
+const note = ref('')
+const NOTE_MAX_LENGTH = 150
 const items = ref<{ id: string; text: string }[]>([])
 const triggerType = ref<'manual' | 'time'>('manual')
 const time = ref('09:00')
@@ -50,6 +52,9 @@ const monthDay = ref(1)
 
 // Refs for input elements
 const itemInputs = ref<HTMLInputElement[]>([])
+
+// Note character counter
+const noteCharsRemaining = computed(() => NOTE_MAX_LENGTH - note.value.length)
 
 // Delete confirmation
 const showDeleteConfirm = ref(false)
@@ -63,6 +68,7 @@ onMounted(() => {
   }
 
   name.value = routine.name
+  note.value = routine.note || ''
   items.value = routine.items.map((item) => ({ ...item }))
   triggerType.value = routine.trigger.type
 
@@ -154,6 +160,7 @@ function handleSave() {
 
   store.updateRoutine(routineId.value, {
     name: name.value.trim(),
+    note: sanitizeNote(note.value.trim()) || undefined,
     trigger,
   })
 
@@ -200,6 +207,11 @@ function confirmDelete() {
 function cancelDelete() {
   showDeleteConfirm.value = false
 }
+
+// Sanitize note input - strip any HTML tags and limit length
+function sanitizeNote(input: string): string {
+  return input.replace(/<[^>]*>/g, '').slice(0, NOTE_MAX_LENGTH)
+}
 </script>
 
 <template>
@@ -235,6 +247,23 @@ function cancelDelete() {
           placeholder="e.g., Monday morning"
           class="w-full px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty"
         />
+      </div>
+
+      <!-- Note -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+          Note
+        </label>
+        <textarea
+          v-model="note"
+          :maxlength="NOTE_MAX_LENGTH"
+          rows="2"
+          placeholder="A short reminder about this routine..."
+          class="w-full px-3 py-2 border border-cream-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-misty/20 focus:border-misty resize-none"
+        ></textarea>
+        <div class="mt-1 text-xs text-right" :class="noteCharsRemaining < 20 ? 'text-scarlet' : 'text-slate'">
+          {{ noteCharsRemaining }}
+        </div>
       </div>
 
       <!-- Checklist items -->

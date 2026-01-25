@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `0.1.2`
+**Current**: `0.1.3`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase
@@ -206,6 +206,7 @@ src/
 - **Version display** — app version shown in footer on home screen, read dynamically from package.json
 - **App branding** — "inch" displayed in lowercase bold with misty color
 - **Data import/export** — backup and restore routines via JSON files
+- **Routine note field** — optional 150-character text field for reminders about a routine's purpose
 
 ### Remaining MVP Features
 - **Push notifications** — Service Worker + Notification API
@@ -389,3 +390,24 @@ src/
 - `exportData()`: Returns structured backup object
 - `validateImportData()`: Validates backup structure before import
 - `importData()`: Replaces current data with imported data
+
+### 2026-01-25: Routine Note Field
+
+**Context**: Users wanted a way to add a brief reminder about what a routine is for, without turning it into a full notes feature.
+
+**Decision**: Add an optional note field (150 characters max) to each routine, editable in the edit screen.
+
+**Implementation**:
+- Added optional `note?: string` field to Routine type
+- 2-line textarea in RoutineEditView below the routine name
+- Character counter counts down from 150, turns red when <20 characters remaining
+- Input sanitized to strip HTML tags (plain text only)
+- Note included in export/import automatically (no migration needed)
+- Empty notes stored as `undefined` to keep data clean
+
+**Design choices**:
+- Character limit: 150 (enforces brevity, aligns with "tiny rituals" philosophy)
+- Counter style: subtle slate color, turns scarlet when nearly full
+- Placement: below name, above checklist (establishes context before items)
+- Placeholder: "A short reminder about this routine..."
+- No markup support (keeps it simple and focused)

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-01-25
+
+### Added
+- **Routine note field** — Optional 150-character text field in edit view for reminders about a routine's purpose
+- Character counter shows remaining characters, turns red when nearly full
+- Notes included in export/import automatically
+
 ## [0.1.2] - 2026-01-20
 
 ### Added
