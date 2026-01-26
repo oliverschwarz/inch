@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 import type {
   Routine,
   RoutineItem,
@@ -8,8 +8,6 @@ import type {
   Completion,
   ActiveRoutine,
 } from '@/types/routine'
-import { useAuthStore } from './auth'
-import * as sync from '@/lib/sync'
 
 const ROUTINE_COLORS: RoutineColor[] = [
   'misty',
@@ -25,7 +23,6 @@ const STORAGE_KEYS = {
   completions: 'inch:completions',
   activeRoutine: 'inch:activeRoutine',
   hasSeenWelcome: 'inch:hasSeenWelcome',
-  hasMigrated: 'inch:hasMigrated',
 } as const
 
 function generateId(): string {
@@ -65,9 +62,6 @@ export const useRoutinesStore = defineStore('routines', () => {
   const hasSeenWelcome = ref<boolean>(
     loadFromStorage(STORAGE_KEYS.hasSeenWelcome, false)
   )
-  const syncStatus = ref<'idle' | 'syncing' | 'error'>('idle')
-  const syncError = ref<string | null>(null)
-  const needsMigration = ref(false)
 
   // Persistence helpers
   function persistRoutines() {
@@ -116,12 +110,12 @@ export const useRoutinesStore = defineStore('routines', () => {
     return ROUTINE_COLORS[colorIndex]
   }
 
-  async function createRoutine(
+  function createRoutine(
     name: string,
     items: string[],
     trigger: Trigger,
     note?: string
-  ): Promise<Routine> {
+  ): Routine {
     const now = new Date().toISOString()
     const routine: Routine = {
       id: generateId(),
@@ -135,17 +129,13 @@ export const useRoutinesStore = defineStore('routines', () => {
     }
     routines.value.push(routine)
     persistRoutines()
-
-    // Sync to server
-    await syncRoutineToServer(routine)
-
     return routine
   }
 
-  async function updateRoutine(
+  function updateRoutine(
     id: string,
     updates: Partial<Pick<Routine, 'name' | 'note' | 'trigger'>>
-  ): Promise<Routine | null> {
+  ): Routine | null {
     const routine = routines.value.find((r) => r.id === id)
     if (!routine) return null
 
@@ -155,14 +145,10 @@ export const useRoutinesStore = defineStore('routines', () => {
     routine.updatedAt = new Date().toISOString()
 
     persistRoutines()
-
-    // Sync to server
-    await syncRoutineToServer(routine)
-
     return routine
   }
 
-  async function deleteRoutine(id: string): Promise<boolean> {
+  function deleteRoutine(id: string): boolean {
     const index = routines.value.findIndex((r) => r.id === id)
     if (index === -1) return false
 
@@ -175,14 +161,10 @@ export const useRoutinesStore = defineStore('routines', () => {
     }
 
     persistRoutines()
-
-    // Sync deletion to server
-    await syncRoutineDeletionToServer(id)
-
     return true
   }
 
-  async function addItem(routineId: string, text: string): Promise<RoutineItem | null> {
+  function addItem(routineId: string, text: string): RoutineItem | null {
     const routine = routines.value.find((r) => r.id === routineId)
     if (!routine) return null
 
@@ -191,18 +173,14 @@ export const useRoutinesStore = defineStore('routines', () => {
     routine.updatedAt = new Date().toISOString()
 
     persistRoutines()
-
-    // Sync to server
-    await syncRoutineToServer(routine)
-
     return item
   }
 
-  async function updateItem(
+  function updateItem(
     routineId: string,
     itemId: string,
     text: string
-  ): Promise<boolean> {
+  ): boolean {
     const routine = routines.value.find((r) => r.id === routineId)
     if (!routine) return false
 
@@ -213,14 +191,10 @@ export const useRoutinesStore = defineStore('routines', () => {
     routine.updatedAt = new Date().toISOString()
 
     persistRoutines()
-
-    // Sync to server
-    await syncRoutineToServer(routine)
-
     return true
   }
 
-  async function deleteItem(routineId: string, itemId: string): Promise<boolean> {
+  function deleteItem(routineId: string, itemId: string): boolean {
     const routine = routines.value.find((r) => r.id === routineId)
     if (!routine) return false
 
@@ -238,14 +212,10 @@ export const useRoutinesStore = defineStore('routines', () => {
     }
 
     persistRoutines()
-
-    // Sync to server
-    await syncRoutineToServer(routine)
-
     return true
   }
 
-  async function reorderItems(routineId: string, itemIds: string[]): Promise<boolean> {
+  function reorderItems(routineId: string, itemIds: string[]): boolean {
     const routine = routines.value.find((r) => r.id === routineId)
     if (!routine) return false
 
@@ -260,14 +230,10 @@ export const useRoutinesStore = defineStore('routines', () => {
     routine.updatedAt = new Date().toISOString()
 
     persistRoutines()
-
-    // Sync to server
-    await syncRoutineToServer(routine)
-
     return true
   }
 
-  async function reorderRoutines(routineIds: string[]): Promise<boolean> {
+  function reorderRoutines(routineIds: string[]): boolean {
     const routineMap = new Map(routines.value.map((r) => [r.id, r]))
     const reordered = routineIds
       .map((id) => routineMap.get(id))
@@ -277,10 +243,6 @@ export const useRoutinesStore = defineStore('routines', () => {
 
     routines.value = reordered
     persistRoutines()
-
-    // Sync order to server
-    await syncRoutineOrderToServer()
-
     return true
   }
 
@@ -316,7 +278,7 @@ export const useRoutinesStore = defineStore('routines', () => {
     return activeRoutine.value?.checkedItemIds.includes(itemId) ?? false
   }
 
-  async function completeRoutine(): Promise<Completion | null> {
+  function completeRoutine(): Completion | null {
     if (!activeRoutine.value) return null
 
     const completion: Completion = {
@@ -331,9 +293,6 @@ export const useRoutinesStore = defineStore('routines', () => {
 
     persistCompletions()
     persistActiveRoutine()
-
-    // Sync to server
-    await syncCompletionToServer(completion)
 
     return completion
   }
@@ -429,146 +388,6 @@ export const useRoutinesStore = defineStore('routines', () => {
     persistActiveRoutine()
   }
 
-  // Sync functions
-  async function syncFromServer(): Promise<boolean> {
-    const authStore = useAuthStore()
-    if (!authStore.isAuthenticated || !authStore.user) {
-      return false
-    }
-
-    syncStatus.value = 'syncing'
-    syncError.value = null
-
-    try {
-      const [routinesResult, completionsResult] = await Promise.all([
-        sync.fetchRoutines(authStore.user.id),
-        sync.fetchCompletions(authStore.user.id),
-      ])
-
-      if (routinesResult.error) {
-        throw new Error(routinesResult.error.message)
-      }
-      if (completionsResult.error) {
-        throw new Error(completionsResult.error.message)
-      }
-
-      // Assign colors based on position
-      const syncedRoutines = (routinesResult.data || []).map((r, i) => ({
-        ...r,
-        color: ROUTINE_COLORS[i % ROUTINE_COLORS.length],
-      }))
-
-      routines.value = syncedRoutines
-      completions.value = completionsResult.data || []
-
-      // Save to localStorage as cache
-      persistRoutines()
-      persistCompletions()
-
-      syncStatus.value = 'idle'
-      return true
-    } catch (e) {
-      const message = e instanceof Error ? e.message : 'Sync failed'
-      syncError.value = message
-      syncStatus.value = 'error'
-      return false
-    }
-  }
-
-  async function migrateLocalDataToServer(): Promise<boolean> {
-    const authStore = useAuthStore()
-    if (!authStore.isAuthenticated || !authStore.user) {
-      return false
-    }
-
-    syncStatus.value = 'syncing'
-    syncError.value = null
-
-    try {
-      const [routinesResult, completionsResult] = await Promise.all([
-        sync.uploadRoutines(routines.value, authStore.user.id),
-        sync.uploadCompletions(completions.value, authStore.user.id),
-      ])
-
-      if (routinesResult.error) {
-        throw new Error(routinesResult.error.message)
-      }
-      if (completionsResult.error) {
-        throw new Error(completionsResult.error.message)
-      }
-
-      // Mark as migrated
-      saveToStorage(STORAGE_KEYS.hasMigrated, true)
-      needsMigration.value = false
-
-      syncStatus.value = 'idle'
-      return true
-    } catch (e) {
-      const message = e instanceof Error ? e.message : 'Migration failed'
-      syncError.value = message
-      syncStatus.value = 'error'
-      return false
-    }
-  }
-
-  async function checkMigrationStatus(): Promise<void> {
-    const authStore = useAuthStore()
-    if (!authStore.isAuthenticated) {
-      needsMigration.value = false
-      return
-    }
-
-    const hasMigrated = loadFromStorage(STORAGE_KEYS.hasMigrated, false)
-    const hasLocalData = routines.value.length > 0 || completions.value.length > 0
-
-    needsMigration.value = !hasMigrated && hasLocalData
-  }
-
-  // Enhanced actions that sync to server when authenticated
-  async function syncRoutineToServer(routine: Routine): Promise<void> {
-    const authStore = useAuthStore()
-    if (!authStore.canSync || !authStore.user) return
-
-    const index = routines.value.findIndex((r) => r.id === routine.id)
-    await sync.saveRoutine(routine, authStore.user.id, index)
-  }
-
-  async function syncRoutineDeletionToServer(routineId: string): Promise<void> {
-    const authStore = useAuthStore()
-    if (!authStore.canSync || !authStore.user) return
-
-    await sync.deleteRoutineFromServer(routineId, authStore.user.id)
-  }
-
-  async function syncCompletionToServer(completion: Completion): Promise<void> {
-    const authStore = useAuthStore()
-    if (!authStore.canSync || !authStore.user) return
-
-    await sync.saveCompletion(completion, authStore.user.id)
-  }
-
-  async function syncRoutineOrderToServer(): Promise<void> {
-    const authStore = useAuthStore()
-    if (!authStore.canSync || !authStore.user) return
-
-    const routineIds = routines.value.map((r) => r.id)
-    await sync.updateRoutineOrder(routineIds, authStore.user.id)
-  }
-
-  // Watch for auth state changes
-  watch(
-    () => useAuthStore().isAuthenticated,
-    async (isAuthenticated) => {
-      if (isAuthenticated) {
-        await checkMigrationStatus()
-        // If already migrated, sync from server
-        if (!needsMigration.value) {
-          await syncFromServer()
-        }
-      }
-    }
-  )
-
   return {
     // State
     routines,
@@ -610,13 +429,5 @@ export const useRoutinesStore = defineStore('routines', () => {
     exportData,
     validateImportData,
     importData,
-
-    // Sync state and actions
-    syncStatus,
-    syncError,
-    needsMigration,
-    syncFromServer,
-    migrateLocalDataToServer,
-    checkMigrationStatus,
   }
 })

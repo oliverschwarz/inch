@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import { isSupabaseConfigured } from '@/lib/supabase'
 
 const router = useRouter()
-const authStore = useAuthStore()
 const appVersion = __APP_VERSION__
 
 const isOpen = ref(false)
@@ -78,15 +75,6 @@ function handleWhatsNew() {
   router.push({ name: 'whats-new' })
 }
 
-function handleSignIn() {
-  close()
-  router.push({ name: 'sign-in' })
-}
-
-async function handleSignOut() {
-  await authStore.signOut()
-}
-
 defineExpose({ open, close, hasNewVersion })
 </script>
 
@@ -154,40 +142,6 @@ defineExpose({ open, close, hasNewVersion })
 
         <!-- Content -->
         <div class="px-5 py-4 space-y-4">
-          <!-- Account section (only if Supabase is configured) -->
-          <div v-if="isSupabaseConfigured">
-            <h3 class="text-sm font-medium text-slate-dark mb-3">Account</h3>
-            <div class="space-y-2">
-              <!-- Signed in state -->
-              <template v-if="authStore.isAuthenticated">
-                <div class="px-4 py-3 bg-white rounded-lg">
-                  <div class="flex items-center justify-between">
-                    <span class="text-sm text-slate">Email</span>
-                    <span class="text-sm text-slate-dark truncate ml-2">{{ authStore.userEmail }}</span>
-                  </div>
-                </div>
-                <button
-                  @click="handleSignOut"
-                  class="w-full text-left px-4 py-3 bg-white rounded-lg text-sm text-scarlet hover:bg-cream-dark transition-colors"
-                >
-                  Sign out
-                </button>
-              </template>
-              <!-- Signed out state -->
-              <template v-else>
-                <button
-                  @click="handleSignIn"
-                  class="w-full text-left px-4 py-3 bg-white rounded-lg text-sm text-misty-dark hover:bg-cream-dark transition-colors"
-                >
-                  Sign in to sync
-                </button>
-                <p class="text-xs text-slate px-1">
-                  Sync your routines across devices
-                </p>
-              </template>
-            </div>
-          </div>
-
           <!-- Data section -->
           <div>
             <h3 class="text-sm font-medium text-slate-dark mb-3">Data</h3>

@@ -140,7 +140,7 @@ function handleCancel() {
   router.back()
 }
 
-async function handleSave() {
+function handleSave() {
   if (!canSave.value || !originalRoutine.value) return
 
   // Update routine name and trigger
@@ -158,7 +158,7 @@ async function handleSave() {
     }
   }
 
-  await store.updateRoutine(routineId.value, {
+  store.updateRoutine(routineId.value, {
     name: name.value.trim(),
     note: sanitizeNote(note.value.trim()) || undefined,
     trigger,
@@ -171,7 +171,7 @@ async function handleSave() {
   // Delete removed items
   for (const id of currentItemIds) {
     if (!newItemIds.has(id)) {
-      await store.deleteItem(routineId.value, id)
+      store.deleteItem(routineId.value, id)
     }
   }
 
@@ -180,9 +180,9 @@ async function handleSave() {
     if (item.text.trim().length === 0) continue
 
     if (currentItemIds.has(item.id)) {
-      await store.updateItem(routineId.value, item.id, item.text.trim())
+      store.updateItem(routineId.value, item.id, item.text.trim())
     } else {
-      await store.addItem(routineId.value, item.text.trim())
+      store.addItem(routineId.value, item.text.trim())
     }
   }
 
@@ -190,7 +190,7 @@ async function handleSave() {
   const orderedIds = items.value
     .filter((i) => i.text.trim().length > 0)
     .map((i) => i.id)
-  await store.reorderItems(routineId.value, orderedIds)
+  store.reorderItems(routineId.value, orderedIds)
 
   router.push({ name: 'routines' })
 }
@@ -199,8 +199,8 @@ function handleDelete() {
   showDeleteConfirm.value = true
 }
 
-async function confirmDelete() {
-  await store.deleteRoutine(routineId.value)
+function confirmDelete() {
+  store.deleteRoutine(routineId.value)
   router.push({ name: 'routines' })
 }
 

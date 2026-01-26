@@ -40,9 +40,9 @@ function handleGetStarted() {
   store.createTutorialRoutine()
 }
 
-async function handleReorder() {
+function handleReorder() {
   const routineIds = store.routines.map((r) => r.id)
-  await store.reorderRoutines(routineIds)
+  store.reorderRoutines(routineIds)
 }
 
 function handleExport() {

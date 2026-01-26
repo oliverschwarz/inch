@@ -1,16 +1,8 @@
 [
   {
-    "version": "1.0.0",
+    "version": "0.5.0",
     "date": "2026-01-26",
     "changes": [
-      {
-        "type": "added",
-        "text": "Cloud sync — Sign in with your email to sync routines across devices"
-      },
-      {
-        "type": "added",
-        "text": "Magic link authentication — Passwordless sign-in via email"
-      },
       {
         "type": "added",
         "text": "Settings modal — Gear icon in header for quick access to settings"

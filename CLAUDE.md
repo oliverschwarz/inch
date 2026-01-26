@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `1.0.0`
+**Current**: `0.5.0`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase
-- **1.0.0** — First stable release (with authentication and cloud sync)
+- **1.0.0** — First stable release (after user validation)
 
 ### Release Notes Process
 
@@ -258,15 +258,13 @@ src/
 - **Data import/export** — backup and restore routines via JSON files (in settings modal)
 - **Routine note field** — optional 150-character text field for reminders about a routine's purpose; shown in create/edit views and active view (above progress)
 - **Drag-and-drop routine reordering** — routines on home screen can be reordered via drag handles; order persists to localStorage
-- **Settings modal** — gear icon in header opens modal with account, data, and about sections
+- **Settings modal** — gear icon in header opens modal with data and about sections
 - **What's New page** — in-app release notes with dot badge indicator for new versions
-- **Cloud sync** — Supabase integration for cross-device routine sync
-- **Magic link authentication** — passwordless email sign-in via Supabase Auth
-- **Migration prompt** — offers to upload local data when first signing in
 - **New app icon** — geometric checkmark design on misty background
 
 ### Remaining Features
 - **Push notifications** — Service Worker + Notification API
+- **Backend integration** — Cloud sync (deferred)
 
 ### Deferred (Someday)
 - **Test suite** — Add comprehensive tests after MVP feedback confirms which features to keep/build

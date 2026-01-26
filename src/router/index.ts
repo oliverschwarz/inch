@@ -4,7 +4,6 @@ import RoutineCreateView from '@/views/RoutineCreateView.vue'
 import RoutineEditView from '@/views/RoutineEditView.vue'
 import RoutineActiveView from '@/views/RoutineActiveView.vue'
 import WhatsNewView from '@/views/WhatsNewView.vue'
-import AuthView from '@/views/AuthView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -33,11 +32,6 @@ const router = createRouter({
       path: '/whats-new',
       name: 'whats-new',
       component: WhatsNewView,
-    },
-    {
-      path: '/sign-in',
-      name: 'sign-in',
-      component: AuthView,
     },
   ],
 })
