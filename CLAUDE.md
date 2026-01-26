@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `0.3.0`
+**Current**: `0.4.0`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase

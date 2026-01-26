@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-01-26
+
+### Added
+- **Deployment script** — `helper/deploy.sh` for pushing builds to remote server via scp
+- Deployment credentials template (`helper/.env.example`)
+- Deployment documentation in readme.md
+
+### Changed
+- Updated workflow rules in CLAUDE.md (no auto-push, version every update, summarize complex requirements)
+- Feature branches now use `feature/oliver-` prefix
+
+## [0.3.0] - 2026-01-26
+
+### Added
+- **Drag-and-drop routine reordering** — Routines on home screen can be reordered via drag handles
+- Order persists to localStorage
+
+### Changed
+- Home screen now shows a single unified list instead of grouped sections (Due now, Earlier today, Other)
+- Users control routine order entirely
+
 ## [0.2.0] - 2026-01-25
 
 ### Added
