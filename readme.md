@@ -100,6 +100,24 @@ npm run build
 
 The built files will be in the `dist/` folder, ready to deploy to your web server.
 
+### Deploying to Remote Server
+
+Use the included deploy script to push the build to a remote server via scp:
+
+```bash
+# Copy the example env file and fill in your credentials
+cp helper/.env.example helper/.env
+
+# Edit helper/.env with your server details:
+# DEPLOY_HOST=example.com
+# DEPLOY_USER=username
+# DEPLOY_PATH=/var/www/html
+
+# Build and deploy
+npm run build
+./helper/deploy.sh
+```
+
 ### Regenerate PWA Icons
 
 ```bash
