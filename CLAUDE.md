@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Version
 
-**Current**: `0.4.0`
+**Current**: `1.0.0`
 
 Follows [Semantic Versioning](https://semver.org/):
 - **0.x.x** — Pre-release / MVP phase
-- **1.0.0** — First stable release (after user validation and backend integration)
+- **1.0.0** — First stable release (with authentication and cloud sync)
 
 ### Release Notes Process
 
@@ -253,15 +253,20 @@ src/
 - **PWA configuration** — manifest, icons, service worker, installable on home screen
 - **Extended due window** — routines stay visible in "Earlier today" section until end of day or completion
 - **Drag-and-drop item reordering** — checklist items can be reordered in edit mode via drag handles
-- **Version display** — app version shown in footer on home screen, read dynamically from package.json
+- **Version display** — app version shown in settings modal
 - **App branding** — "inch" displayed in lowercase bold with misty color
-- **Data import/export** — backup and restore routines via JSON files
+- **Data import/export** — backup and restore routines via JSON files (in settings modal)
 - **Routine note field** — optional 150-character text field for reminders about a routine's purpose; shown in create/edit views and active view (above progress)
 - **Drag-and-drop routine reordering** — routines on home screen can be reordered via drag handles; order persists to localStorage
+- **Settings modal** — gear icon in header opens modal with account, data, and about sections
+- **What's New page** — in-app release notes with dot badge indicator for new versions
+- **Cloud sync** — Supabase integration for cross-device routine sync
+- **Magic link authentication** — passwordless email sign-in via Supabase Auth
+- **Migration prompt** — offers to upload local data when first signing in
+- **New app icon** — geometric checkmark design on misty background
 
-### Remaining MVP Features
+### Remaining Features
 - **Push notifications** — Service Worker + Notification API
-- **Backend integration** — Supabase/Firebase
 
 ### Deferred (Someday)
 - **Test suite** — Add comprehensive tests after MVP feedback confirms which features to keep/build
@@ -488,3 +493,97 @@ src/
 - Ghost class: 50% opacity for clear feedback
 
 **Rationale**: Users have different mental models for organizing their routines (by priority, by context, by time of day). Automatic grouping by due status was helpful but restrictive. Giving users full control aligns with the "your servant, not your coach" principle.
+
+### 2026-01-26: Settings Modal (v1.0.0)
+
+**Context**: The footer with import/export and version was taking up screen space and not easily discoverable.
+
+**Decision**: Move all settings functionality into a modal accessible via a gear icon in the header.
+
+**Implementation**:
+- `SettingsModal.vue` component with sections: Account, Data, About
+- Gear icon in header (slate color, hover state)
+- Modal opens on click, closes on backdrop click or X button
+- Teleported to body for proper z-index stacking
+- Footer completely removed from home screen
+
+**Design choices**:
+- Gear icon: universal settings symbol, minimal visual weight
+- Modal layout: cream background, rounded corners, subtle shadow
+- Section grouping: Account (auth), Data (import/export), About (version, What's New)
+
+### 2026-01-26: What's New Page (v1.0.0)
+
+**Context**: Users need to know what changed in updates, especially for a major release like 1.0.0.
+
+**Decision**: In-app release notes page with version tracking for "new version" indicator.
+
+**Implementation**:
+- `WhatsNewView.vue` displays changelog data from `src/data/changelog.json`
+- Last seen version tracked in localStorage (`inch:lastSeenVersion`)
+- Red dot badge on gear icon when new version available
+- Badge clears when user visits What's New page
+- Change types (added, changed, fixed, removed) shown with colored badges
+
+**Design choices**:
+- Dot badge: subtle but noticeable, matches app's calm aesthetic
+- Change type colors: sage (added), misty (changed), desert (fixed), slate (removed)
+- Current version marked with "Current" label
+
+### 2026-01-26: Supabase Cloud Sync (v1.0.0)
+
+**Context**: Users needed cross-device sync capability while maintaining privacy and simplicity.
+
+**Decision**: Supabase Cloud for backend with magic link authentication (passwordless).
+
+**Implementation**:
+- `src/lib/supabase.ts` — Supabase client configuration
+- `src/lib/sync.ts` — sync logic for CRUD operations
+- `src/stores/auth.ts` — authentication state management
+- Database schema in `supabase/schema.sql`
+- Row Level Security policies for user data isolation
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+
+**Sync strategy**:
+- localStorage remains primary for offline use
+- On auth state change, sync with server
+- On data changes, write to both localStorage (cache) and Supabase
+- Conflict resolution: server wins (simple for MVP)
+
+**Migration flow**:
+- First login prompts: "Upload your X routines to your account?"
+- User can choose to upload or skip (start fresh)
+- Migration tracked in localStorage to prevent re-prompting
+
+### 2026-01-26: Magic Link Authentication (v1.0.0)
+
+**Context**: Passwords are friction. Users should be able to sign in without creating/remembering passwords.
+
+**Decision**: Magic link only — enter email, click link, done.
+
+**Implementation**:
+- `AuthView.vue` — email input + send magic link button
+- Success screen shows "Check your email" message
+- Supabase handles email delivery and token verification
+- Session persists via Supabase Auth cookies
+- Account section in SettingsModal shows email + sign out when logged in
+
+**Rationale**: Aligns with "frictionless" philosophy. No password to forget, no 2FA to configure, no account recovery flows to build.
+
+### 2026-01-26: App Icon Redesign (v1.0.0)
+
+**Context**: The "i" letter icon was not distinctive and didn't convey the app's purpose.
+
+**Decision**: Geometric checkmark icon — simple, recognizable, conveys completion.
+
+**Implementation**:
+- Updated `scripts/generate-icons.js` to draw checkmark with canvas
+- Checkmark: thick stroke, rounded corners, white on misty background
+- Generated sizes: 192x192, 512x512 (PWA), 180x180 (apple-touch-icon)
+- SVG favicon also updated to checkmark
+
+**Design choices**:
+- Thick stroke (12% of icon size) for visibility at small sizes
+- Generous padding (25%) for breathing room
+- Rounded line caps/joins for friendly feel
+- Consistent misty background across all sizes

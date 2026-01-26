@@ -83,7 +83,7 @@ function handleCancel() {
   router.back()
 }
 
-function handleSave() {
+async function handleSave() {
   if (!canSave.value) return
 
   const filteredItems = items.value
@@ -105,7 +105,7 @@ function handleSave() {
   }
 
   const sanitizedNote = sanitizeNote(note.value.trim()) || undefined
-  store.createRoutine(name.value.trim(), filteredItems, trigger, sanitizedNote)
+  await store.createRoutine(name.value.trim(), filteredItems, trigger, sanitizedNote)
   router.push({ name: 'routines' })
 }
 </script>

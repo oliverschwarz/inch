@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-01-26
+
+### Added
+- **Cloud sync** — Sign in with your email to sync routines across devices
+- **Magic link authentication** — Passwordless sign-in via email (no passwords needed)
+- **Settings modal** — Gear icon in header opens modal with account, data, and about sections
+- **What's New page** — In-app release notes with dot badge indicator for new versions
+- **Migration prompt** — Offers to upload existing local data when first signing in
+- **Supabase integration** — PostgreSQL backend with Row Level Security
+
+### Changed
+- **New app icon** — Geometric checkmark design replaces "i" letter
+- **Footer removed** — Import/export/version moved to settings modal
+- **Version display** — Now shown in settings modal instead of footer
+
+### Technical
+- Added `@supabase/supabase-js` dependency
+- New files: `src/lib/supabase.ts`, `src/lib/sync.ts`, `src/stores/auth.ts`
+- New views: `AuthView.vue`, `WhatsNewView.vue`
+- New components: `SettingsModal.vue`, `MigrationPrompt.vue`
+- Database schema: `supabase/schema.sql`
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+
 ## [0.4.0] - 2026-01-26
 
 ### Added

@@ -81,8 +81,8 @@ function handleToggle(itemId: string) {
   store.toggleItem(itemId)
 }
 
-function handleDone() {
-  store.completeRoutine()
+async function handleDone() {
+  await store.completeRoutine()
   router.push({ name: 'routines' })
 }
 

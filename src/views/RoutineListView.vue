@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useRoutinesStore } from '@/stores/routines'
 import { useRoutineReminders } from '@/composables/useRoutineReminders'
 import RoutineCard from '@/components/RoutineCard.vue'
+import SettingsModal from '@/components/SettingsModal.vue'
 import draggable from 'vuedraggable'
 
 const router = useRouter()
@@ -15,9 +16,7 @@ const {
   isRoutineDueEarlier,
 } = useRoutineReminders()
 
-const appVersion = __APP_VERSION__
-const fileInput = ref<HTMLInputElement | null>(null)
-const importError = ref<string | null>(null)
+const settingsModal = ref<InstanceType<typeof SettingsModal> | null>(null)
 
 const hasRoutines = computed(() => store.routines.length > 0)
 const showWelcome = computed(
@@ -41,9 +40,9 @@ function handleGetStarted() {
   store.createTutorialRoutine()
 }
 
-function handleReorder() {
+async function handleReorder() {
   const routineIds = store.routines.map((r) => r.id)
-  store.reorderRoutines(routineIds)
+  await store.reorderRoutines(routineIds)
 }
 
 function handleExport() {
@@ -62,64 +61,44 @@ function handleExport() {
   URL.revokeObjectURL(url)
 }
 
-function handleImportClick() {
-  importError.value = null
-  fileInput.value?.click()
-}
+function handleImport(data: unknown) {
+  const validation = store.validateImportData(data)
+  if (!validation.valid) {
+    alert(validation.error || 'Invalid backup file.')
+    return
+  }
 
-function handleFileSelect(event: Event) {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0]
-  if (!file) return
-
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    try {
-      const content = e.target?.result as string
-      const data = JSON.parse(content)
-
-      const validation = store.validateImportData(data)
-      if (!validation.valid) {
-        importError.value = validation.error || 'Invalid backup file.'
-        return
-      }
-
-      const hasExistingData = store.routines.length > 0 || store.completions.length > 0
-      if (hasExistingData) {
-        const confirmed = confirm('This will replace your existing routines and completion history. Continue?')
-        if (!confirmed) {
-          importError.value = null
-          return
-        }
-      }
-
-      store.importData(data)
-      importError.value = null
-    } catch {
-      importError.value = "This file doesn't appear to be a valid Inch backup."
+  const hasExistingData = store.routines.length > 0 || store.completions.length > 0
+  if (hasExistingData) {
+    const confirmed = confirm('This will replace your existing routines and completion history. Continue?')
+    if (!confirmed) {
+      return
     }
   }
-  reader.onerror = () => {
-    importError.value = 'Failed to read the file. Please try again.'
-  }
-  reader.readAsText(file)
 
-  // Reset the input so the same file can be selected again
-  target.value = ''
+  // After validation, we know data has the correct shape
+  store.importData(data as import('@/stores/routines').ExportData)
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-cream pb-20">
+  <div class="min-h-screen bg-cream pb-6">
     <header class="bg-white border-b border-cream-dark">
       <div class="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
         <h1 class="text-xl font-bold text-misty">inch</h1>
-        <button
-          @click="handleCreateRoutine"
-          class="px-4 py-2 text-sm font-medium text-white bg-misty rounded-lg hover:bg-misty-dark transition-colors"
-        >
-          New routine
-        </button>
+        <div class="flex items-center gap-2">
+          <button
+            @click="handleCreateRoutine"
+            class="px-4 py-2 text-sm font-medium text-white bg-misty rounded-lg hover:bg-misty-dark transition-colors"
+          >
+            New routine
+          </button>
+          <SettingsModal
+            ref="settingsModal"
+            @export="handleExport"
+            @import="handleImport"
+          />
+        </div>
       </div>
     </header>
 
@@ -180,43 +159,5 @@ function handleFileSelect(event: Event) {
       </div>
     </main>
 
-    <!-- Footer with import/export and version -->
-    <footer class="fixed bottom-0 left-0 right-0 bg-cream border-t border-cream-dark">
-      <div class="max-w-lg mx-auto px-4 py-3">
-        <!-- Import/Export controls -->
-        <div class="flex items-center justify-center gap-4 mb-2">
-          <button
-            @click="handleExport"
-            class="text-xs text-slate hover:text-slate-dark transition-colors"
-          >
-            Export data
-          </button>
-          <span class="text-slate-light">|</span>
-          <button
-            @click="handleImportClick"
-            class="text-xs text-slate hover:text-slate-dark transition-colors"
-          >
-            Import data
-          </button>
-          <input
-            ref="fileInput"
-            type="file"
-            accept=".json"
-            class="hidden"
-            @change="handleFileSelect"
-          />
-        </div>
-
-        <!-- Import error message -->
-        <p v-if="importError" class="text-xs text-scarlet text-center mb-2">
-          {{ importError }}
-        </p>
-
-        <!-- Version number -->
-        <p class="text-xs text-slate text-center">
-          v{{ appVersion }}
-        </p>
-      </div>
-    </footer>
   </div>
 </template>

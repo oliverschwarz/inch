@@ -1,0 +1,132 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-01-26",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Cloud sync — Sign in with your email to sync routines across devices"
+      },
+      {
+        "type": "added",
+        "text": "Magic link authentication — Passwordless sign-in via email"
+      },
+      {
+        "type": "added",
+        "text": "Settings modal — Gear icon in header for quick access to settings"
+      },
+      {
+        "type": "added",
+        "text": "What's New page — See release notes in-app"
+      },
+      {
+        "type": "changed",
+        "text": "New app icon — Geometric checkmark design"
+      },
+      {
+        "type": "changed",
+        "text": "Removed footer — Settings moved to modal for cleaner interface"
+      }
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "date": "2026-01-26",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Deployment script for pushing builds to remote server"
+      }
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "date": "2026-01-26",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Drag-and-drop routine reordering on home screen"
+      },
+      {
+        "type": "changed",
+        "text": "Unified routine list replaces grouped sections"
+      }
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-01-25",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Routine note field — Optional 150-character reminder for each routine"
+      }
+    ]
+  },
+  {
+    "version": "0.1.2",
+    "date": "2026-01-20",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Version display in footer"
+      },
+      {
+        "type": "added",
+        "text": "Data export/import for backups"
+      }
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "date": "2026-01-20",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Drag-and-drop checklist item reordering"
+      },
+      {
+        "type": "added",
+        "text": "URL truncation for long links"
+      }
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-01-16",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Initial MVP release"
+      },
+      {
+        "type": "added",
+        "text": "Create, edit, and delete routines"
+      },
+      {
+        "type": "added",
+        "text": "Time-based triggers (daily, weekly, monthly)"
+      },
+      {
+        "type": "added",
+        "text": "Manual triggers"
+      },
+      {
+        "type": "added",
+        "text": "Frictionless checklist completion"
+      },
+      {
+        "type": "added",
+        "text": "Per-routine completion history"
+      },
+      {
+        "type": "added",
+        "text": "Clickable hyperlinks in routine items"
+      },
+      {
+        "type": "added",
+        "text": "PWA installable with offline support"
+      }
+    ]
+  }
+]

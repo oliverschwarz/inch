@@ -26,12 +26,25 @@ function generateIcon(size) {
   ctx.roundRect(0, 0, size, size, radius)
   ctx.fill()
 
-  // Letter "i"
-  ctx.fillStyle = 'white'
-  ctx.font = `300 ${size * 0.625}px system-ui, -apple-system, sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('i', size / 2, size / 2 + size * 0.05)
+  // Checkmark
+  // Using proportional coordinates based on icon size
+  const strokeWidth = size * 0.12 // Thick stroke for visibility at small sizes
+  const checkPadding = size * 0.25 // Padding from edges
+
+  ctx.strokeStyle = 'white'
+  ctx.lineWidth = strokeWidth
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+
+  // Checkmark path: starts from left, goes down to bottom, then up to right
+  ctx.beginPath()
+  // Start point (left)
+  ctx.moveTo(checkPadding, size * 0.5)
+  // Middle point (bottom of check)
+  ctx.lineTo(size * 0.4, size - checkPadding)
+  // End point (top right)
+  ctx.lineTo(size - checkPadding, checkPadding)
+  ctx.stroke()
 
   return canvas.toBuffer('image/png')
 }
