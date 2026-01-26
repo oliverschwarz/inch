@@ -31,13 +31,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 Do not wait to be asked — update CLAUDE.md as part of completing any task.
 
+**No Automatic Pushes**: Never push to remote automatically. Always ask the user first or wait for explicit instruction before pushing any commits, tags, or branches.
+
+**Version Every Update**: Every change to the project should result in a version bump following semver:
+- **Patch** (0.0.x) — Bug fixes, documentation updates, minor tweaks
+- **Minor** (0.x.0) — New features, enhancements
+- **Major** (x.0.0) — Breaking changes
+
+**Summarize Complex Requirements**: When the user provides multiple requirements or a complex task in one prompt, summarize understanding back to the user before proceeding to ensure alignment.
+
 **Git Workflow**:
 
 1. **Feature Development**: Always create a feature branch before starting work:
    ```bash
-   git checkout -b feature/your-feature-name
+   git checkout -b feature/oliver-your-feature-name
    ```
-   Commit to the branch, then create a PR to merge into `main`.
+   All feature branches must use the `feature/oliver-` prefix. Commit to the branch, then create a PR to merge into `main`.
 
 2. **Release Process**: After a version is tested and approved by the user:
    ```bash
